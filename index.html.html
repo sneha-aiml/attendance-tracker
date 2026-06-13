@@ -1,0 +1,272 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 1rem; max-width: 420px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.date-nav { display: flex; align-items: center; gap: 8px; }
+.date-nav button { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 6px 10px; cursor: pointer; font-size: 14px; color: var(--color-text-primary); }
+.date-nav button:hover { background: var(--color-background-tertiary); }
+.date-label { font-size: 15px; font-weight: 500; color: var(--color-text-primary); min-width: 160px; text-align: center; }
+.today-btn { font-size: 12px; padding: 4px 10px; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); cursor: pointer; color: var(--color-text-secondary); }
+.today-btn:hover { background: var(--color-background-secondary); }
+.hours-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+.hour-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+.hour-info { flex: 1; }
+.hour-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); }
+.hour-subject { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-top: 1px; }
+.hour-buttons { display: flex; gap: 6px; }
+.mark-btn { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.mark-btn:active { transform: scale(0.97); }
+.mark-btn.present { background: #EAF3DE; border-color: #639922; color: #3B6D11; }
+.mark-btn.absent { background: #FCEBEB; border-color: #E24B4A; color: #A32D2D; }
+.mark-btn.no-class { background: var(--color-background-tertiary); border-color: var(--color-border-secondary); color: var(--color-text-tertiary); font-size: 12px; }
+.stats-section { margin-top: 0.5rem; }
+.stats-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; text-transform: none; letter-spacing: 0; }
+.overall-card { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.overall-label { font-size: 13px; color: var(--color-text-secondary); }
+.overall-pct { font-size: 28px; font-weight: 500; color: var(--color-text-primary); }
+.overall-pct.good { color: #3B6D11; }
+.overall-pct.warn { color: #BA7517; }
+.overall-pct.bad { color: #A32D2D; }
+.overall-sub { font-size: 12px; color: var(--color-text-tertiary); margin-top: 2px; }
+.progress-bar-wrap { background: var(--color-border-tertiary); border-radius: 4px; height: 6px; margin-top: 8px; overflow: hidden; }
+.progress-bar { height: 6px; border-radius: 4px; transition: width 0.4s ease; }
+.subject-rows { display: flex; flex-direction: column; gap: 6px; }
+.subject-row { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.subj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.subj-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.subj-pct { font-size: 14px; font-weight: 500; }
+.subj-count { font-size: 12px; color: var(--color-text-tertiary); }
+.divider { height: 0.5px; background: var(--color-border-tertiary); margin: 1rem 0; }
+.settings-section { margin-top: 0.5rem; }
+.settings-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; }
+.setting-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.setting-label { font-size: 13px; color: var(--color-text-secondary); min-width: 52px; }
+.setting-input { flex: 1; font-size: 14px; padding: 7px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); color: var(--color-text-primary); }
+.tabs { display: flex; gap: 6px; margin-bottom: 1rem; }
+.tab { flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 500; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; color: var(--color-text-secondary); background: transparent; }
+.tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+.no-data { font-size: 13px; color: var(--color-text-tertiary); text-align: center; padding: 16px 0; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Daily attendance tracker — mark present or absent for each hour</h2>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-mark" onclick="showTab('mark')">Mark today</button>
+    <button class="tab" id="tab-stats" onclick="showTab('stats')">Attendance %</button>
+    <button class="tab" id="tab-settings" onclick="showTab('settings')">Subjects</button>
+  </div>
+
+  <div id="pane-mark">
+    <div class="top-bar">
+      <div class="date-nav">
+        <button onclick="changeDay(-1)" aria-label="Previous day"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <div class="date-label" id="date-label"></div>
+        <button onclick="changeDay(1)" aria-label="Next day"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="today-btn" onclick="goToday()">Today</button>
+    </div>
+    <div class="hours-grid" id="hours-grid"></div>
+  </div>
+
+  <div id="pane-stats" style="display:none">
+    <div class="overall-card">
+      <div>
+        <div class="overall-label">Overall attendance</div>
+        <div class="overall-pct" id="overall-pct">—</div>
+        <div class="overall-sub" id="overall-sub"></div>
+      </div>
+      <div style="width:72px">
+        <svg viewBox="0 0 72 72" style="width:72px;height:72px">
+          <circle cx="36" cy="36" r="28" fill="none" stroke="var(--color-border-tertiary)" stroke-width="7"/>
+          <circle id="ring" cx="36" cy="36" r="28" fill="none" stroke="#639922" stroke-width="7"
+            stroke-dasharray="0 176" stroke-linecap="round"
+            transform="rotate(-90 36 36)" style="transition:stroke-dasharray 0.5s ease"/>
+        </svg>
+      </div>
+    </div>
+    <div class="progress-bar-wrap" style="margin-bottom:14px">
+      <div class="progress-bar" id="overall-bar" style="width:0%;background:#639922"></div>
+    </div>
+    <div class="stats-title">Subject-wise</div>
+    <div class="subject-rows" id="subject-rows"></div>
+  </div>
+
+  <div id="pane-settings" style="display:none">
+    <div class="settings-title">Tap a subject name to rename it</div>
+    <div id="settings-rows"></div>
+    <div style="margin-top:12px;font-size:12px;color:var(--color-text-tertiary)">Subject names are saved automatically</div>
+  </div>
+</div>
+
+<script>
+const HOURS = 6;
+let subjects = JSON.parse(localStorage.getItem('att_subjects') || 'null') || 
+  ['Hour 1','Hour 2','Hour 3','Hour 4','Hour 5','Hour 6'];
+let attendance = JSON.parse(localStorage.getItem('att_data') || '{}');
+
+function save() {
+  localStorage.setItem('att_data', JSON.stringify(attendance));
+  localStorage.setItem('att_subjects', JSON.stringify(subjects));
+}
+
+function dateKey(d) {
+  return d.toISOString().slice(0,10);
+}
+
+let currentDate = new Date();
+currentDate.setHours(0,0,0,0);
+
+function changeDay(d) {
+  currentDate = new Date(currentDate);
+  currentDate.setDate(currentDate.getDate() + d);
+  renderMark();
+}
+function goToday() {
+  currentDate = new Date();
+  currentDate.setHours(0,0,0,0);
+  renderMark();
+}
+
+function formatDate(d) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((d - today) / 86400000);
+  let prefix = diff === 0 ? 'Today, ' : diff === -1 ? 'Yesterday, ' : diff === 1 ? 'Tomorrow, ' : days[d.getDay()] + ', ';
+  return prefix + d.getDate() + ' ' + months[d.getMonth()];
+}
+
+function getStatus(key, h) {
+  return (attendance[key] || {})[h] || null;
+}
+
+function setStatus(key, h, val) {
+  if (!attendance[key]) attendance[key] = {};
+  attendance[key][h] = val;
+  save();
+}
+
+function renderMark() {
+  const key = dateKey(currentDate);
+  document.getElementById('date-label').textContent = formatDate(currentDate);
+  const grid = document.getElementById('hours-grid');
+  grid.innerHTML = '';
+  for (let h = 0; h < HOURS; h++) {
+    const status = getStatus(key, h);
+    const card = document.createElement('div');
+    card.className = 'hour-card';
+    card.innerHTML = `
+      <div class="hour-info">
+        <div class="hour-title">Hour ${h+1}</div>
+        <div class="hour-subject">${subjects[h]}</div>
+      </div>
+      <div class="hour-buttons">
+        <button class="mark-btn ${status==='P'?'present':''}" onclick="mark('${key}',${h},'P')">P</button>
+        <button class="mark-btn ${status==='A'?'absent':''}" onclick="mark('${key}',${h},'A')">A</button>
+        <button class="mark-btn no-class ${status==='N'?'absent':''}" onclick="mark('${key}',${h},'N')" title="No class">—</button>
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+
+function mark(key, h, val) {
+  const cur = getStatus(key, h);
+  setStatus(key, h, cur === val ? null : val);
+  renderMark();
+  if (document.getElementById('pane-stats').style.display !== 'none') renderStats();
+}
+
+function calcSubjectStats() {
+  const stats = subjects.map((s,i) => ({ name: s, present: 0, total: 0 }));
+  for (const key in attendance) {
+    const day = attendance[key];
+    for (let h = 0; h < HOURS; h++) {
+      const v = day[h];
+      if (v === 'P') { stats[h].present++; stats[h].total++; }
+      else if (v === 'A') { stats[h].total++; }
+    }
+  }
+  return stats;
+}
+
+function pctColor(p) {
+  if (p >= 75) return '#639922';
+  if (p >= 60) return '#BA7517';
+  return '#A32D2D';
+}
+
+function renderStats() {
+  const stats = calcSubjectStats();
+  let totalP = 0, totalT = 0;
+  stats.forEach(s => { totalP += s.present; totalT += s.total; });
+  const overall = totalT > 0 ? Math.round(totalP / totalT * 100) : null;
+
+  const el = document.getElementById('overall-pct');
+  el.textContent = overall !== null ? overall + '%' : '—';
+  el.className = 'overall-pct' + (overall === null ? '' : overall >= 75 ? ' good' : overall >= 60 ? ' warn' : ' bad');
+  document.getElementById('overall-sub').textContent = totalT > 0 ? `${totalP} present of ${totalT} classes` : 'No data yet';
+
+  const circ = 2 * Math.PI * 28;
+  const fill = overall !== null ? (overall / 100 * circ) : 0;
+  const ring = document.getElementById('ring');
+  ring.setAttribute('stroke-dasharray', `${fill.toFixed(1)} ${circ.toFixed(1)}`);
+  ring.setAttribute('stroke', pctColor(overall || 0));
+
+  const bar = document.getElementById('overall-bar');
+  bar.style.width = (overall || 0) + '%';
+  bar.style.background = pctColor(overall || 0);
+
+  const rows = document.getElementById('subject-rows');
+  rows.innerHTML = '';
+  stats.forEach(s => {
+    const pct = s.total > 0 ? Math.round(s.present / s.total * 100) : null;
+    const color = pctColor(pct || 0);
+    const row = document.createElement('div');
+    row.className = 'subject-row';
+    row.innerHTML = `
+      <div class="subj-top">
+        <div class="subj-name">${s.name}</div>
+        <div class="subj-pct" style="color:${color}">${pct !== null ? pct + '%' : '—'}</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:${pct||0}%;background:${color}"></div>
+      </div>
+      <div class="subj-count" style="margin-top:4px">${s.total > 0 ? `${s.present} of ${s.total} classes` : 'No data'}</div>`;
+    rows.appendChild(row);
+  });
+}
+
+function renderSettings() {
+  const wrap = document.getElementById('settings-rows');
+  wrap.innerHTML = '';
+  for (let h = 0; h < HOURS; h++) {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.innerHTML = `
+      <div class="setting-label">Hour ${h+1}</div>
+      <input class="setting-input" type="text" value="${subjects[h]}" placeholder="Subject name" data-h="${h}" />`;
+    wrap.appendChild(row);
+  }
+  wrap.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      subjects[+e.target.dataset.h] = e.target.value || `Hour ${+e.target.dataset.h + 1}`;
+      save();
+    });
+    inp.addEventListener('blur', () => renderMark());
+  });
+}
+
+function showTab(tab) {
+  ['mark','stats','settings'].forEach(t => {
+    document.getElementById('pane-'+t).style.display = t===tab ? '' : 'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab === 'stats') renderStats();
+  if (tab === 'settings') renderSettings();
+}
+
+renderMark();
+</script>
